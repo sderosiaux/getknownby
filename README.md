@@ -1,36 +1,53 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# KnownBy — getknownby.com
 
-## Getting Started
+Landing page for **KnownBy**, the B2B Influence Platform. One goal: capture early-access emails from qualified visitors. Full product spec in [`initial_spec.md`](./initial_spec.md), visual identity in [`DESIGN.md`](./DESIGN.md).
 
-First, run the development server:
+## Local setup
+
+Requires Node 20+ (developed on Node 22) and pnpm.
 
 ```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
+pnpm install
+pnpm dev        # http://localhost:3000
+pnpm build      # production build
+pnpm start      # serve the production build
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+## Environment variables
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+Copy `.env.example` to `.env.local`. All variables are optional in local development.
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+| Variable | Purpose |
+|---|---|
+| `NEXT_PUBLIC_SITE_URL` | Canonical URL for metadata, sitemap, robots |
+| `NEXT_PUBLIC_WAITLIST_ENDPOINT` | External form endpoint (Formspree, Tally, Buttondown, …) receiving a JSON POST `{ email, source, utm_* }` |
+| `NEXT_PUBLIC_GA_MEASUREMENT_ID` | GA4 measurement ID; analytics is fully disabled when empty |
 
-## Learn More
+## Waitlist
 
-To learn more about Next.js, take a look at the following resources:
+There is no backend. Both forms POST JSON to `NEXT_PUBLIC_WAITLIST_ENDPOINT` (an external form service — create a Formspree/Tally/Buttondown form and paste its URL). The value is inlined at build time; rebuild after changing it. When empty, the form shows a "not available yet" message on submit.
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+## Analytics
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+One adapter in `lib/analytics.ts` (GA4 via `gtag`, PostHog can be added later without touching call sites). Events: `hero_waitlist_submit`, `final_waitlist_submit`, `waitlist_success`, `waitlist_error`, `demo_search_submit`, `demo_result_view`, `integration_section_view`, `influence_graph_section_view`. UTM parameters are captured on submission.
 
-## Deploy on Vercel
+## Project structure
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+```
+app/
+  page.tsx            # landing page (server components)
+  layout.tsx          # fonts, metadata, JSON-LD, GA4
+  blog/  privacy/     # scaffold pages
+  robots.ts sitemap.ts
+components/           # sections + client islands (forms, search demo, reveals)
+lib/                  # analytics adapter
+content/blog/         # future MDX/Markdown articles
+```
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+Client-side JavaScript is limited to four islands: both waitlist forms, the synthetic search demo, and the scroll-reveal observer. Everything else is static HTML. The demo search never calls an external service — results are hardcoded synthetic profiles, labeled as demo data.
+
+## Deployment notes
+
+- `pnpm build` emits a fully static site into `out/` (`output: "export"`). Host it anywhere: Cloudflare Pages, Netlify, GitHub Pages, S3, nginx.
+- `sitemap.xml` and `robots.txt` are generated at build from `NEXT_PUBLIC_SITE_URL`.
+- Future SEO routes (`/b2b-influencer-marketing`, `/guides/*`, `/influencers/*`) plug into `content/blog/` — see spec §12.

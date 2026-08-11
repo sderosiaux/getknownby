@@ -1,26 +1,368 @@
 @import "tailwindcss";
 
-:root {
-  --background: #ffffff;
-  --foreground: #171717;
-}
+@theme {
+  --color-*: initial;
+  --color-paper: #fdfcf8;
+  --color-paper-deep: #f7f3ea;
+  --color-card: #ffffff;
+  --color-ink: #221f1b;
+  --color-ink-soft: #6c6459;
+  --color-ink-faint: #a29a8d;
+  --color-line: #ede8dd;
+  --color-line-strong: #ddd4c3;
+  --color-ember: #c4501b;
+  --color-ember-deep: #a23f12;
+  --color-ember-wash: #faeadd;
+  --color-white: #ffffff;
+  --color-transparent: transparent;
 
-@theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
-}
+  --font-display: var(--font-bricolage), system-ui, sans-serif;
+  --font-sans: var(--font-instrument), system-ui, sans-serif;
+  --font-mono: var(--font-spline-mono), ui-monospace, monospace;
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
-  }
+  --ease-out-soft: cubic-bezier(0.22, 1, 0.36, 1);
+
+  --radius-xs: 3px;
+  --radius-sm: 6px;
+  --radius-md: 10px;
+  --radius-lg: 14px;
+  --radius-xl: 20px;
 }
 
 body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+  background: var(--color-paper);
+  color: var(--color-ink);
+  font-family: var(--font-sans);
+  font-feature-settings: "ss01";
+  -webkit-font-smoothing: antialiased;
+}
+
+::selection {
+  background: var(--color-ember-wash);
+  color: var(--color-ink);
+}
+
+:focus-visible {
+  outline: 2px solid var(--color-ember);
+  outline-offset: 2px;
+  border-radius: var(--radius-xs);
+}
+
+/* ------------------------------------------------------------------ */
+/* Editorial primitives                                                */
+/* ------------------------------------------------------------------ */
+
+.font-display {
+  font-family: var(--font-display);
+  font-weight: 700;
+  letter-spacing: -0.02em;
+}
+
+.eyebrow {
+  font-family: var(--font-mono);
+  font-size: 0.6875rem;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--color-ink-faint);
+}
+
+.eyebrow-ember {
+  color: var(--color-ember);
+}
+
+.hairline-t {
+  border-top: 1px solid var(--color-line);
+}
+
+.link-draw {
+  position: relative;
+  text-decoration: none;
+}
+
+.link-draw::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  bottom: -2px;
+  height: 1px;
+  width: 100%;
+  background: var(--color-ember);
+  transform: scaleX(0);
+  transform-origin: left;
+  transition: transform 0.3s var(--ease-out-soft);
+}
+
+.link-draw:hover::after,
+.link-draw:focus-visible::after {
+  transform: scaleX(1);
+}
+
+/* Highlighted word in headlines — ember, no italic flourish */
+.hl-ember {
+  color: var(--color-ember);
+}
+
+/* ------------------------------------------------------------------ */
+/* Load orchestration (hero) — staggered entrance                      */
+/* ------------------------------------------------------------------ */
+
+@keyframes rise-in {
+  from {
+    opacity: 0;
+    transform: translateY(14px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.rise {
+  opacity: 0;
+  animation: rise-in 0.7s var(--ease-out-soft) forwards;
+  animation-delay: var(--rise-delay, 0s);
+}
+
+/* ------------------------------------------------------------------ */
+/* Scroll reveals                                                      */
+/* ------------------------------------------------------------------ */
+
+.reveal {
+  opacity: 0;
+  transform: translateY(18px);
+  transition:
+    opacity 0.7s var(--ease-out-soft),
+    transform 0.7s var(--ease-out-soft);
+  transition-delay: var(--reveal-delay, 0s);
+}
+
+.reveal.revealed {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+/* Section head rule that extends on reveal */
+.rule-grow {
+  transform: scaleX(0);
+  transform-origin: left;
+  transition: transform 1s var(--ease-out-soft);
+  transition-delay: var(--reveal-delay, 0s);
+}
+
+.revealed .rule-grow,
+.rule-grow.revealed {
+  transform: scaleX(1);
+}
+
+/* ------------------------------------------------------------------ */
+/* Constellation (trust graph)                                         */
+/* ------------------------------------------------------------------ */
+
+@keyframes edge-draw {
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+
+.edge {
+  stroke: var(--color-ink);
+  stroke-opacity: 0.16;
+  stroke-width: 1;
+  stroke-dasharray: 240;
+  stroke-dashoffset: 240;
+  animation: edge-draw 1.6s var(--ease-out-soft) forwards;
+  animation-delay: var(--edge-delay, 0s);
+}
+
+.edge-ember {
+  stroke: var(--color-ember);
+  stroke-opacity: 0.55;
+}
+
+/* Lazy variant: edges only draw once the wrapping .reveal is revealed */
+.constellation-lazy .edge {
+  animation-play-state: paused;
+}
+
+.constellation-lazy.revealed .edge {
+  animation-play-state: running;
+}
+
+/* Long journey path: normalized pathLength=1, draws itself on reveal */
+.path-draw {
+  stroke-dasharray: 1;
+  stroke-dashoffset: 1;
+  animation: edge-draw 2.6s var(--ease-out-soft) forwards;
+}
+
+.constellation-lazy .path-draw {
+  animation-play-state: paused;
+}
+
+.constellation-lazy.revealed .path-draw {
+  animation-play-state: running;
+}
+
+@keyframes node-pulse {
+  0%,
+  100% {
+    opacity: 0.9;
+    transform: scale(1);
+  }
+  50% {
+    opacity: 0.45;
+    transform: scale(0.82);
+  }
+}
+
+.node-pulse {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: node-pulse 4s ease-in-out infinite;
+  animation-delay: var(--node-delay, 0s);
+}
+
+@keyframes halo {
+  0% {
+    transform: scale(1);
+    opacity: 0.5;
+  }
+  100% {
+    transform: scale(2.6);
+    opacity: 0;
+  }
+}
+
+.node-halo {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: halo 4s ease-out infinite;
+  animation-delay: var(--node-delay, 0s);
+}
+
+/* ------------------------------------------------------------------ */
+/* Search demo scanning state                                          */
+/* ------------------------------------------------------------------ */
+
+@keyframes scan-sweep {
+  from {
+    transform: translateX(-100%);
+  }
+  to {
+    transform: translateX(200%);
+  }
+}
+
+.scan-bar {
+  animation: scan-sweep 0.9s var(--ease-out-soft) infinite;
+}
+
+/* Result cards stagger in */
+@keyframes result-in {
+  from {
+    opacity: 0;
+    transform: translateY(10px) scale(0.985);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+.result-in {
+  opacity: 0;
+  animation: result-in 0.5s var(--ease-out-soft) forwards;
+  animation-delay: var(--result-delay, 0s);
+}
+
+/* ------------------------------------------------------------------ */
+/* Cards                                                               */
+/* ------------------------------------------------------------------ */
+
+.card-lift {
+  transition:
+    transform 0.3s var(--ease-out-soft),
+    border-color 0.3s var(--ease-out-soft),
+    box-shadow 0.3s var(--ease-out-soft);
+}
+
+.card-lift:hover {
+  transform: translateY(-2px);
+  border-color: var(--color-line-strong);
+  box-shadow:
+    0 1px 2px rgba(34, 31, 27, 0.04),
+    0 12px 28px -14px rgba(34, 31, 27, 0.12);
+}
+
+.card-soft {
+  background: var(--color-card);
+  border: 1px solid var(--color-line);
+  border-radius: var(--radius-lg);
+  box-shadow:
+    0 1px 2px rgba(34, 31, 27, 0.03),
+    0 10px 30px -18px rgba(34, 31, 27, 0.1);
+}
+
+/* ------------------------------------------------------------------ */
+/* People                                                              */
+/* ------------------------------------------------------------------ */
+
+.avatar {
+  border-radius: 9999px;
+  object-fit: cover;
+  background: var(--color-paper-deep);
+  border: 2px solid var(--color-white);
+  box-shadow:
+    0 0 0 1px var(--color-line),
+    0 6px 16px -8px rgba(34, 31, 27, 0.25);
+}
+
+.avatar-ember {
+  box-shadow:
+    0 0 0 2px var(--color-ember),
+    0 10px 24px -10px rgba(196, 80, 27, 0.4);
+}
+
+
+/* ------------------------------------------------------------------ */
+/* Reduced motion: opacity only, no movement, no drawing               */
+/* ------------------------------------------------------------------ */
+
+@media (prefers-reduced-motion: reduce) {
+  .rise,
+  .result-in {
+    animation: none;
+    opacity: 1;
+  }
+  .reveal {
+    transition: opacity 0.4s ease;
+    transform: none;
+  }
+  .reveal.revealed {
+    transform: none;
+  }
+  .rule-grow {
+    transform: scaleX(1);
+    transition: none;
+  }
+  .edge {
+    animation: none;
+    stroke-dashoffset: 0;
+  }
+  .node-pulse,
+  .node-halo,
+  .scan-bar {
+    animation: none;
+  }
+  .card-lift,
+  .card-lift:hover {
+    transform: none;
+  }
+  html {
+    scroll-behavior: auto;
+  }
+}
+
+html {
+  scroll-behavior: smooth;
 }
