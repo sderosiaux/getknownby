@@ -35,7 +35,7 @@ export function HeroCover() {
         className="rise mx-auto mt-5 max-w-xl text-lg leading-relaxed text-ink-soft"
         style={rise(0.24)}
       >
-        KnownBy maps the engineers, creators, and quiet experts who already
+        KnownBy maps the practitioners, creators, and quiet experts who already
         influence your buyers — so you can build real relationships with them.
       </p>
       <div className="rise mx-auto mt-7 max-w-xl" style={rise(0.36)}>
