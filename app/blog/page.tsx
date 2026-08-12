@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import Link from "next/link";
 import { Footer } from "@/components/footer";
 import { Header } from "@/components/header";
 
@@ -24,9 +25,9 @@ export default function BlogPage() {
           influence honestly. First articles are on the way.
         </p>
         <p className="mt-8">
-          <a href="/#early-access" className="link-draw text-ember">
+          <Link href="/#early-access" className="link-draw text-ember">
             Join the early access list to get them first →
-          </a>
+          </Link>
         </p>
       </main>
       <Footer />
